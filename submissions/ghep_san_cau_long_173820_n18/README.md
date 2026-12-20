@@ -25,7 +25,7 @@
 - **Video demo, khảo sát & review chéo:**
   - **Video demo:** https://drive.google.com/file/d/1J8UrcekKstFIWGVTMO7pyw9YkWajr-IR/view?usp=sharing
   - **Khảo sát người dùng:** Form điền khảo sát nhu cầu ([Google Form](https://docs.google.com/forms/d/1eJXDNfF8YoB7Qq-RRGCxwijYEdgu2YAbLdOJmZ13IWQ/viewform)) · Báo cáo tổng hợp & dữ liệu ẩn danh (Khảo sát nhu cầu `n = 15` & Khảo sát trải nghiệm `n = 18`): [`report/SURVEY_REPORT.md`](report/SURVEY_REPORT.md), [`report/survey_nhu_cau_anonymized.csv`](report/survey_nhu_cau_anonymized.csv), [`report/survey_trai_nghiem_anonymized.csv`](report/survey_trai_nghiem_anonymized.csv).
-  - **Review chéo (Nhóm 24 — `dat_phong_tt_173820_n24`):** [`report/PEER_REVIEW_N24.md`](report/PEER_REVIEW_N24.md).
+  - **Review chéo theo phân công (Nhóm 11 — `dat_lich_nha_khoa_173820_n11`):** [`report/ReviewCheo_N11.md`](report/ReviewCheo_N11.md) *(ngoài ra có bản tham khảo đã review trước đó cho Nhóm 24 tại [`report/PEER_REVIEW_N24.md`](report/PEER_REVIEW_N24.md))*.
 
 ## 2. Phạm vi MVP (Bảng Đã làm / Chưa làm)
 
@@ -155,10 +155,10 @@ Khi khởi chạy lần đầu, `seed.py` tự tạo các ca đánh mẫu tại 
 
 ## 6. Nhóm & tuân thủ
 
-- **Mã nhóm:** `173820_n18`
+- **Mã nhóm:** `173820_n18` (Chi tiết phân công & đóng góp xem trong [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md); không ghi MSSV thật, họ tên đầy đủ hay email cá nhân trên repo công khai).
 - **Thành viên:**
-  - **Thành viên 1 (BA / Frontend):** Phân tích nghiệp vụ, giao diện HTML/CSS/JS + bản đồ Leaflet, khảo sát người dùng, báo cáo & slide.
-  - **Thành viên 2 (BA / Backend / QA):** Phân tích nghiệp vụ, kiến trúc FastAPI/SQLAlchemy, xử lý đồng thời, bảo mật, triển khai Render & kiểm thử.
+  - **`173820_n18_tv1` (BA / Frontend):** Phân tích nghiệp vụ, giao diện HTML/CSS/JS + bản đồ Leaflet, khảo sát người dùng, báo cáo & slide.
+  - **`173820_n18_tv2` (BA / Backend / QA):** Phân tích nghiệp vụ, kiến trúc FastAPI/SQLAlchemy, xử lý đồng thời, bảo mật, triển khai Render & kiểm thử.
 - **Xác nhận Zero PII/PHI & bảo mật repo công khai:** Toàn bộ dữ liệu người dùng, lịch sử đặt sân, đánh giá trong `seed.py` và dữ liệu khảo sát đính kèm đều là dữ liệu mô phỏng hoặc đã ẩn danh; không commit `.env`, mật khẩu thật, API key, email cá nhân hay mã truy cập chỉnh sửa Drive/Form.
 - **Công cụ AI đã sử dụng & phạm vi:** Sử dụng trợ lý AI hỗ trợ rà soát cấu trúc RESTful API, giao diện Responsive, kịch bản kiểm thử đồng thời và chuẩn hóa tài liệu kỹ thuật; mọi mã nguồn, sơ đồ và tài liệu đều được thành viên kiểm thử, đối chiếu và chịu trách nhiệm (chi tiết xem `AI_USAGE.md`).
 - **Dữ liệu / Tệp lớn (>10MB):** Không lưu tệp >10MB trực tiếp trong Git; các tệp dung lượng lớn (nếu có, như video demo bản gốc) được lưu trên nền tảng ngoài và dẫn liên kết tại đây.
