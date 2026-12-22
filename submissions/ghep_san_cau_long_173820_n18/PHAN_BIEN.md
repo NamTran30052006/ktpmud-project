@@ -106,3 +106,4 @@ Trong báo cáo cuối kỳ (`report/bao_cao_cuoi_ky.docx`, Mục IV.3 — *Tóm
 - `submissions/ghep_san_cau_long_173820_n18/report/SURVEY_REPORT.md` (Mục 2, 2.1, 2.2)
 - `submissions/ghep_san_cau_long_173820_n18/report/survey_trai_nghiem_anonymized.csv` (`N = 18`)
 - `submissions/ghep_san_cau_long_173820_n18/report/survey_nhu_cau_anonymized.csv` (`N = 15`).
+**Xác nhận rà soát (173820_n18_tv1):** Đã kiểm chứng lại trực tiếp số liệu trên report/survey_trai_nghiem_anonymized.csv (N = 18, tổng điểm 77/18 = 4,28, tin cậy 71/18 = 3,94) và xác nhận chịu trách nhiệm cho phần trả lời Câu 3.
