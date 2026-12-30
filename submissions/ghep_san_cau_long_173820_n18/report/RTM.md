@@ -1,8 +1,23 @@
 # Ma trận Truy vết Yêu cầu — RTM (`RTM.md`)
 
-> Phục vụ Câu 2 (`KTPMUD_Danh_Gia_Cuoi_Ky_Do_An_v2.0.0`): chứng minh chuỗi truy vết đầy đủ từ **Vấn đề người dùng → Yêu cầu / User Story → Acceptance Criteria → Thiết kế / Bảng DB → Mã nguồn / Endpoint → Test Case → Bằng chứng Demo**.
+> Phục vụ Câu 2 (`KTPMUD_Danh_Gia_Cuoi_Ky_Do_An_v2.0.0`) và chuẩn hóa 2 mức: **Bảng 1 (Rút gọn)** cho mức Đạt trong Report DOCX/PDF, **Bảng 2 (Đầy đủ)** cho mức Xuất sắc.
 
-## 1. Bảng truy vết tổng hợp
+## 1. Bảng truy vết rút gọn (Dùng cho Mức Đạt trong Report DOCX/PDF)
+
+| Mã yêu cầu | Yêu cầu / Chức năng chính | Màn hình / API thực hiện | Kiểm thử / Minh chứng | Trạng thái thật |
+|---|---|---|---|---|
+| `FR-01` | Đăng ký, đăng nhập, OTP & chống dò mật khẩu | `login.html`, `POST /api/register`, `/api/login`, `/api/auth/verify-otp` | `test_otp_flow_and_login_gate`, `test_login_rate_limit_blocks_after_five_failures` | **Làm một phần** *(OTP hash/xác thực đã xong; gửi SMS/Email đang giả lập `OTP_DEV_MODE=1`)* |
+| `FR-02`, `FR-03` | Hồ sơ cá nhân, tự đánh giá trình độ & lịch sử chơi | Tab Cá nhân / Lịch chơi, `GET/PUT /api/users/me`, `/api/my-bookings` | `test_profile_update_and_privacy`, `test_player_can_request_host_role_and_admin_verifies` | **Đã xong** |
+| `FR-04`, `FR-06`, `UC-02` | Tạo, sửa (≥2h), đóng/mở lại, hủy kèo (Host đã xác thực) | Tab Kèo của tôi, `POST/PUT /api/courts`, `/close`, `/reopen`, `/cancel` | `test_unverified_host_cannot_create_court`, `test_edit_blocked_within_two_hours`, `test_close_reopen_and_cancel_court` | **Đã xong** |
+| `FR-05` | Host xem yêu cầu kèm uy tín, duyệt hoặc từ chối | Tab Kèo của tôi, `GET /api/courts/{id}/requests`, `POST /api/bookings/{id}/approve\|reject` | `test_booking_approve_flow_and_phone_privacy`, `test_reject_restores_slot_and_refunds_deposit` | **Đã xong** |
+| `FR-07`, `US-01`, `NFR-01` | Tìm kiếm không dấu, lọc đa tiêu chí & bản đồ Leaflet | Trang chủ `index.html`, `GET /api/courts`, WebSocket `/ws` | `test_search_and_filters`, `test_strip_accents_for_search`, `TC-02`, `TC-03` | **Đã xong** |
+| `FR-08`, `US-02`, `NFR-03`, `UC-01` | Xin ghép sân & khóa slot nguyên tử chống Overbooking | Nút *Xin ghép sân*, `POST /api/bookings`, `services.reserve_slots` | `test_no_overbooking_under_concurrency` (12 luồng tranh 3 slot), `TC-04`, `TC-06` | **Đã xong** *(phần thanh toán cọc qua cổng MoMo/VNPay đang giả lập nội bộ)* |
+| `FR-09` | Theo dõi trạng thái đặt chỗ, nhắc lịch & xuất `.ics` | Tab Lịch chơi / Thông báo, `scheduler_loop`, nút *Thêm vào lịch* | `test_scheduler_sends_reminder_once`, `test_host_is_notified_of_new_request` | **Làm một phần** *(đã xong in-app, `/ws`, `.ics`; chưa gửi SMS/Email/Push ngoại tuyến)* |
+| `FR-10`, `FR-11`, `US-03` | Đánh giá chéo sau trận, tính điểm uy tín & cảnh báo | Tab Cần đánh giá, `GET /api/reviews/pending`, `POST /api/reviews` | `test_cross_review_and_reputation`, `test_no_show_marks_player_with_warning` | **Đã xong** |
+| `NFR-04` | Ẩn SĐT/email công khai; chỉ lộ hai chiều sau khi duyệt | `services.user_public`, `serialize_my_booking`, `serialize_request` | `test_profile_update_and_privacy`, `test_booking_approve_flow_and_phone_privacy`, `TC-07` | **Đã xong** |
+| `ADM-01` | Xác thực Host, khóa tài khoản & xử lý báo cáo vi phạm | Tab Quản trị, `/api/reports`, `/api/admin/*` | `test_admin_lock_and_unlock_user`, `test_report_and_resolution_flow` | **Đã xong** |
+
+## 2. Bảng truy vết đầy đủ (Mức Xuất sắc)
 
 | Vấn đề người dùng | Yêu cầu / US | Tiêu chí nghiệm thu (AC) | Thiết kế & Bảng DB (`src/models.py`) | Mã nguồn & Endpoint (`src/`) | Test Case kiểm chứng (`src/tests/`) | Bằng chứng Demo |
 |---|---|---|---|---|---|---|

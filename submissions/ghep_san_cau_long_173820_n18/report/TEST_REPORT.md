@@ -9,7 +9,7 @@ Bộ kiểm thử nằm tại `submissions/ghep_san_cau_long_173820_n18/src/test
    - `tests/test_rules.py` (15 ca test): Luật thời gian `UTC+7`, tìm kiếm không dấu, parse trình độ, chuẩn hóa SĐT/email/username, che định danh `mask_identifier`, sinh/băm/kiểm tra OTP, tính điểm uy tín & nhãn, trạng thái kèo, cửa sổ khóa sửa 2 giờ (`FR-06`), chính sách hoàn cọc.
    - `tests/test_legacy_migration.py` (5 ca test): Phát hiện CSDL 3 bảng cũ, tự động sao lưu `.bak`, chuyển đổi người dùng/sân/booking và xử lý trường hợp chủ kèo tự đặt kèo của mình.
    - `tests/test_ratelimit.py` (6 ca test): Cửa sổ trượt giới hạn đăng nhập sai `FailureLimiter`, mở khóa khi hết hạn, độc lập theo key, reset khi đăng nhập đúng.
-2. **Integration & Security & Concurrency tests (`tests/test_api.py` — 24 hàm test):**
+2. **Integration & Security & Concurrency tests (`tests/test_api.py` — 32 hàm test):**
    - Kiểm thử toàn bộ API qua `fastapi.testclient.TestClient` với CSDL SQLite cô lập (`conftest.py`), bao gồm **kiểm thử tranh chỗ cuối đa luồng** (`test_no_overbooking_under_concurrency`) và **kiểm thử phân quyền RBAC + riêng tư SĐT**.
 
 ## 2. Kết quả chạy kiểm thử đã quan sát trực tiếp
@@ -31,11 +31,24 @@ Kết quả quan sát thực tế: **`Ran 26 tests in 0.141s — OK` (26/26 PASS
 | `tests/test_ratelimit.py` | `FailureLimiterTests` | 6 | **PASS (6/6)** |
 | **Tổng cộng unit test thuần Python** | | **26** | **PASS (26/26)** |
 
-### 2.2. Kiểm thử tích hợp API (`tests/test_api.py`)
+### 2.2. Kết quả chạy toàn bộ bộ kiểm thử `pytest -v` (đã chạy trực tiếp ngày 29/12/2026)
 
-> **Trạng thái môi trường cục bộ:** Máy chấm hiện tại đang kiểm tra chưa cài các gói trong `src/requirements.txt` (`fastapi`, `httpx`, `pytest`, `sqlalchemy`, `bcrypt`, `PyJWT`), nên `pytest` chưa chạy trực tiếp trong phiên kiểm tra này. Trước khi nộp bản cuối trên PR, nhóm chạy `pip install -r requirements.txt && pytest -v` trong môi trường ảo `.venv` và ghi nhận log kết quả thực tế vào phần bên dưới.
+Lệnh chạy tại `submissions/ghep_san_cau_long_173820_n18/src/` trong môi trường ảo `.venv` (Python `3.14.3`, `pytest 9.1.1`):
 
-Danh sách 24 hàm kiểm thử đã cài đặt trong `src/tests/test_api.py` (đặc biệt nhấn mạnh **tranh slot cuối** và **phân quyền** theo yêu cầu giảng viên):
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Kết quả quan sát thực tế: **`58 passed, 58 warnings in 58.85s` (58/58 PASS, 0 failed, 0 skipped)** — gồm `32/32` integration test trong `tests/test_api.py` (bao gồm `test_no_overbooking_under_concurrency` và các test phân quyền) + `26/26` unit test trong `test_rules.py`, `test_ratelimit.py`, `test_legacy_migration.py`.
+*(Cảnh báo ghi nhận: `InsecureKeyLengthWarning` do `SECRET_KEY` mặc định 21 byte ở môi trường test — cần đặt key ≥ 32 byte khi triển khai thật).*
+
+### 2.3. Kiểm chứng vận hành & Health Check bản deploy thực tế (29/12/2026)
+
+- **Frontend Netlify (`https://eclectic-eclair-a19237.netlify.app/`):** `HTTP 200 OK`.
+- **Backend Render `GET /api/health`:** `HTTP 200 OK` (`{"status":"ok","message":"Server đã kết nối Database thành công!"}`), thời gian phản hồi lần gọi đánh thức (cold start): `5.67s`.
+- **Đăng nhập demo thực tế (`POST /api/login`):** `thao` (`player`) `HTTP 200 OK` trong `2.00s`; `host_hung` (`host` đã xác thực) `HTTP 200 OK` trong `1.98s`.
+
+Danh sách các nhóm kiểm thử trọng tâm trong `src/tests/test_api.py` (đặc biệt nhấn mạnh **tranh slot cuối** và **phân quyền** theo yêu cầu giảng viên):
 
 | Nhóm kiểm thử | Hàm test trong `src/tests/test_api.py` | Điều kiện kiểm chứng chính |
 |---|---|---|

@@ -103,3 +103,19 @@
 ### 2.4. `POST /api/reviews` & `POST /api/admin/reports/{report_id}/resolve`
 - **`POST /api/reviews`:** Chỉ người chơi có booking `approved` hoặc chủ sân của trận đó mới được đánh giá (`403` cho người ngoài); chỉ mở khi trận đã kết thúc (`400` nếu chưa kết thúc); chặn đánh giá lặp bằng `UniqueConstraint(booking_id, reviewer_id)` (`409`).
 - **`POST /api/admin/reports/{report_id}/resolve`:** Yêu cầu `require_admin` (`403` cho người thường); chỉ xử lý báo cáo đang `open` (`409` nếu đã xử lý trước đó); thực hiện các hành động (`hủy kèo`, `khóa tài khoản`) và thông báo người báo cáo trong cùng transaction.
+
+## 3. Định dạng lỗi thống nhất (Error Contract)
+
+Hệ thống trả về thông báo lỗi chuẩn hóa của FastAPI dạng JSON, **không trả stack trace hoặc câu lệnh SQL** cho người dùng cuối:
+
+- **Định dạng chuẩn:** `{"detail": "<Thông báo tiếng Việt rõ ràng>"}` (hoặc object có `code` khi cần phân nhánh ở client như `{"detail": {"code": "OTP_REQUIRED", "username": "...", "message": "..."}}`).
+
+| Mã HTTP | Ý nghĩa áp dụng trong hệ thống | Ví dụ thực tế |
+|:---:|---|---|
+| `400 Bad Request` | Dữ liệu đầu vào sai định dạng hoặc vi phạm luật nghiệp vụ | Ngày chơi trong quá khứ, mật khẩu < 6 ký tự, `tien_coc > gia_thue`, chưa chọn phương thức cọc |
+| `401 Unauthorized` | Chưa đăng nhập hoặc JWT sai / hết hạn | Gọi `POST /api/bookings` hoặc `GET /api/users/me` không kèm Bearer token hợp lệ |
+| `403 Forbidden` | Đã đăng nhập nhưng không đủ quyền hoặc tài khoản bị khóa | `player` tạo kèo (`403`), `host` chưa xác thực tạo kèo, tài khoản bị `admin` khóa, chưa xác thực OTP (`OTP_REQUIRED`) |
+| `404 Not Found` | Không tìm thấy tài nguyên | `court_id`, `booking_id` hoặc `report_id` không tồn tại |
+| `409 Conflict` | Xung đột trạng thái hoặc tranh chấp tài nguyên đồng thời | Tranh slot cuối thất bại (`"Đã kín chỗ!"`), gửi trùng yêu cầu ghép sân, đánh giá 2 lần |
+| `429 Too Many Requests` | Vượt ngưỡng giới hạn tần suất (Rate Limiting) | Đăng nhập sai ≥ 5 lần trong 10 phút, xin lại OTP chưa đủ 30 giây |
+

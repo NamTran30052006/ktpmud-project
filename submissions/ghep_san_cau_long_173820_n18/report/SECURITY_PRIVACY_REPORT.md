@@ -32,7 +32,34 @@
 
 ---
 
-## 2. Đánh giá rủi ro & kiểm soát khi sử dụng AI trong dự án
+## 2. Bảng kiểm OWASP rút gọn & Phân quyền Vai trò × Chức năng (Mức Xuất sắc)
+
+### 2.1. Bảng kiểm OWASP Top 10 rút gọn
+
+| Nhóm rủi ro OWASP | Biện pháp đã áp dụng | Minh chứng mã nguồn & kiểm thử | Rủi ro / Giới hạn còn lại |
+|---|---|---|---|
+| **A01: Broken Access Control** | Kiểm tra phân quyền ở server (`require_verified_host`, `require_admin`, `ensure_owner_or_admin`); chặn tự đăng ký `admin`; ẩn SĐT `NFR-04` trước khi duyệt; kiểm tra `is_active` ở mỗi request. | `src/security.py`, `src/routers/courts.py`, `src/routers/admin.py`; `test_player_cannot_create_court`, `test_admin_lock_and_unlock_user`, `test_booking_approve_flow_and_phone_privacy`. | Khi đổi mật khẩu chưa thu hồi ngay các JWT đã cấp trước đó (hết hạn sau 12h). |
+| **A02: Cryptographic Failures** | Băm mật khẩu 1 chiều bằng `bcrypt`; OTP 6 số băm `HMAC-SHA256` trước khi lưu `otp_codes`; deploy qua HTTPS (Netlify & Render). | `src/security.py::hash_password`, `src/rules.py::hash_otp`, `src/models.py::OtpCode`. | Cần đặt `SECRET_KEY` qua biến môi trường khi triển khai production. |
+| **A03: Injection (SQLi / XSS)** | Toàn bộ truy vấn dùng SQLAlchemy ORM / tham số hóa (không ghép chuỗi SQL); kiểm tra lược đồ Pydantic; thoát HTML đầu ra giao diện qua `esc()`. | `src/services.py`, `src/schemas.py`, `src/frontend/common.js::esc()`. | Dùng chuỗi thô ở `sqlite_where` cố định không chứa đầu vào người dùng. |
+| **A04: Insecure Design** | Khóa slot nguyên tử `UPDATE ... WHERE slot_trong >= n` + unique index `uq_booking_active` chống overbooking; khóa sửa kèo < 2h. | `src/services.py::reserve_slots`, `src/models.py::Booking`; `test_no_overbooking_under_concurrency`, `test_edit_blocked_within_two_hours`. | Cần đồng bộ khóa phân tán (Redis/PostgreSQL) nếu mở rộng đa worker. |
+| **A05: Security Misconfiguration** | `.gitignore` chặn `.env`, `badminton.db`; không trả stack trace cho client (dùng `HTTPException` tiếng Việt). | `src/.gitignore`, `src/routers/*.py`. | `main.py` cấu hình `allow_origins=["*"]` cho môi trường demo; nên giới hạn domain khi chạy production. |
+| **A07: Identification & Authentication Failures** | Giới hạn đăng nhập sai 5 lần/10 phút (`FailureLimiter`); OTP hết hạn 5 phút, tối đa 5 lần nhập sai. | `src/ratelimit.py`, `src/routers/auth.py`; `test_login_rate_limit_blocks_after_five_failures`, `test_otp_flow_and_login_gate`. | `FailureLimiter` lưu trong RAM 1 tiến trình; đổi SĐT/email chưa yêu cầu OTP lại. |
+
+### 2.2. Bảng phân quyền Vai trò × Chức năng (Server-side RBAC)
+
+| Chức năng / Endpoint | Khách (`Chưa ĐN`) | Người chơi (`player`) | Chủ sân (`host` đã duyệt) | Quản trị viên (`admin`) |
+|---|:---:|:---:|:---:|:---:|
+| Tìm kiếm, lọc kèo, xem bản đồ (`GET /api/courts`) | ✅ | ✅ | ✅ | ✅ |
+| Xem SĐT liên hệ (`host_phone` / `player.phone`) | ❌ | Chỉ khi `approved` | Chỉ khi `approved` / chủ kèo | ✅ |
+| Xin ghép sân / Hủy đặt chỗ (`POST/DELETE /api/bookings`) | ❌ (`401`) | ✅ | ✅ *(không đặt kèo mình)* | ❌ (`403`) |
+| Tạo / Sửa / Đóng / Hủy kèo (`/api/courts`) | ❌ (`401`) | ❌ (`403`) | ✅ *(chính chủ)* | Đóng/Hủy vi phạm |
+| Duyệt / Từ chối yêu cầu (`/api/bookings/{id}/approve\|reject`) | ❌ (`401`) | ❌ (`403`) | ✅ *(chính chủ kèo)* | ❌ (`403`) |
+| Đánh giá chéo sau trận (`POST /api/reviews`) | ❌ (`401`) | ✅ *(đã duyệt & hết trận)* | ✅ *(chủ trận đã hết)* | ❌ (`403`) |
+| Xác thực Host, Khóa TK, Xử lý báo cáo (`/api/admin/*`) | ❌ (`401`) | ❌ (`403`) | ❌ (`403`) | ✅ |
+
+---
+
+## 3. Đánh giá rủi ro & kiểm soát khi sử dụng AI trong dự án
 
 - **Khai báo đầy đủ:** Xem nhật ký chi tiết công cụ, mô hình (`Claude (Anthropic)`, `Gemini`, `Antigravity`), prompt tóm tắt, đầu ra đã sửa/loại bỏ và người chịu trách nhiệm trong [`AI_USAGE.md`](../AI_USAGE.md).
 - **Các lỗi thực tế của AI đã được nhóm phát hiện và tự sửa khi rà soát:**
